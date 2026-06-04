@@ -33,8 +33,9 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_PLATFORM_URL: https://coursewareagent-national.chenjialing.cn
-          VITE_SHELL_URL: https://national-demo-shell.chenjialing.cn
+          VITE_BASE_PATH: /national-demo-shell/
+          VITE_PLATFORM_URL: https://jolin0223.github.io/aigc-material-demo-national
+          VITE_SHELL_URL: https://jolin0223.github.io/national-demo-shell
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

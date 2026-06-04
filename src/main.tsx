@@ -42,19 +42,20 @@ type InsertStep =
 
 const scopeAssets: Record<WorkbenchScope, { entry: string; menu: string; label: string }> = {
   group: {
-    entry: '/assets/workbench-group-resource-entry.png',
-    menu: '/assets/workbench-group-card-menu.png',
+    entry: `${import.meta.env.BASE_URL}assets/workbench-group-resource-entry.png`,
+    menu: `${import.meta.env.BASE_URL}assets/workbench-group-card-menu.png`,
     label: '集团资源',
   },
   school: {
-    entry: '/assets/workbench-school-resource-entry.png',
-    menu: '/assets/workbench-school-card-menu.png',
+    entry: `${import.meta.env.BASE_URL}assets/workbench-school-resource-entry.png`,
+    menu: `${import.meta.env.BASE_URL}assets/workbench-school-card-menu.png`,
     label: '校本资源',
   },
 };
 
 const SHELL_URL = (import.meta.env.VITE_SHELL_URL || window.location.origin).replace(/\/$/, '');
 const PLATFORM_URL = (import.meta.env.VITE_PLATFORM_URL || 'http://localhost:5173').replace(/\/$/, '');
+const shellPath = (path: string) => `${SHELL_URL}${path}`;
 
 const getProductionPlatformUrl = (scope: WorkbenchScope) => {
   const returnTo = encodeURIComponent(`${SHELL_URL}/?scene=collected&scope=${scope}`);
@@ -336,7 +337,7 @@ function App() {
               <button
                 className="schoolTagEntryHotspot"
                 aria-label="管理校本标签"
-                onClick={() => window.open('/?scene=tagAdmin&scope=school', '_blank', 'noopener,noreferrer')}
+                onClick={() => window.open(shellPath('/?scene=tagAdmin&scope=school'), '_blank', 'noopener,noreferrer')}
               >
                 管理校本标签
               </button>
@@ -751,7 +752,7 @@ function EditTagModal({
   const [selectedTags, setSelectedTags] = useState(['数学', '加减乘除', 'AI互动课件']);
   const tagOptions = ['数与运算', '加减乘除', '表内乘除法', '解决问题', '表达与展示'];
   const openTagAdmin = () => {
-    window.open('/?scene=tagAdmin', '_blank', 'noopener,noreferrer');
+    window.open(shellPath('/?scene=tagAdmin'), '_blank', 'noopener,noreferrer');
   };
   const toggleTag = (tag: string) => {
     setSelectedTags(prev => (
@@ -913,7 +914,7 @@ function TagAdminScene({
 
   return (
     <ScreenshotStage
-      src="/assets/school-tag-header.png"
+      src={`${import.meta.env.BASE_URL}assets/school-tag-header.png`}
       alt="小学工作台校本标签管理"
     >
       {toastText && <div className="toast">{toastText}</div>}
@@ -1136,7 +1137,7 @@ function CoursewareInsertDemo({
   if (step === 'reportOpen') {
     return (
       <ScreenshotStage
-        src="/assets/learning-report-entry.png"
+        src={`${import.meta.env.BASE_URL}assets/learning-report-entry.png`}
         alt="学情报告入口"
       >
         <LearningReportPhoneOverlay onClose={onOpenReportEntry} />
@@ -1147,7 +1148,7 @@ function CoursewareInsertDemo({
   if (step === 'reportEntry') {
     return (
       <ScreenshotStage
-        src="/assets/learning-report-entry.png"
+        src={`${import.meta.env.BASE_URL}assets/learning-report-entry.png`}
         alt="学情报告入口"
       >
         <button
@@ -1162,7 +1163,7 @@ function CoursewareInsertDemo({
   if (step === 'student') {
     return (
       <ScreenshotStage
-        src="/assets/student-small-screen-game.png"
+        src={`${import.meta.env.BASE_URL}assets/student-small-screen-game.png`}
         alt="学习机小屏学生收到互动游戏并开始完成"
         className="studentScreenStage"
       >
@@ -1178,7 +1179,7 @@ function CoursewareInsertDemo({
   if (step === 'teaching') {
     return (
       <ScreenshotStage
-        src="/assets/teaching-distribute-game.png"
+        src={`${import.meta.env.BASE_URL}assets/teaching-distribute-game.png`}
         alt="面授授课端下发互动游戏"
         className="teachingScreenStage"
       >
@@ -1194,7 +1195,7 @@ function CoursewareInsertDemo({
   if (step === 'inserted') {
     return (
       <ScreenshotStage
-        src="/assets/courseware-inserted.png"
+        src={`${import.meta.env.BASE_URL}assets/courseware-inserted.png`}
         alt="插入课件后"
       >
         <button
@@ -1209,7 +1210,7 @@ function CoursewareInsertDemo({
   if (!editorOpen) {
     return (
       <ScreenshotStage
-        src="/assets/courseware-list-open.png"
+        src={`${import.meta.env.BASE_URL}assets/courseware-list-open.png`}
         alt="课件列表页打开一个课件"
       >
         <button
@@ -1224,8 +1225,8 @@ function CoursewareInsertDemo({
   return (
     <ScreenshotStage
       src={gameLibraryOpen
-        ? '/assets/courseware-editor-game-library-modal.png'
-        : '/assets/courseware-editor-game-library-entry.png'}
+        ? `${import.meta.env.BASE_URL}assets/courseware-editor-game-library-modal.png`
+        : `${import.meta.env.BASE_URL}assets/courseware-editor-game-library-entry.png`}
       alt={gameLibraryOpen ? '点击游戏库后出现弹窗' : '课件编辑器入口'}
     >
       {!gameLibraryOpen && (
