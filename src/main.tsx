@@ -53,13 +53,30 @@ const scopeAssets: Record<WorkbenchScope, { entry: string; menu: string; label: 
   },
 };
 
-const SHELL_URL = (import.meta.env.VITE_SHELL_URL || window.location.origin).replace(/\/$/, '');
-const PLATFORM_URL = (import.meta.env.VITE_PLATFORM_URL || 'http://localhost:5173').replace(/\/$/, '');
+const isLocalShell = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+const shellBaseUrl = `${window.location.origin}${window.location.pathname.startsWith('/demo') ? '/demo' : ''}`;
+const defaultPlatformUrl = isLocalShell
+  ? 'http://localhost:5173'
+  : 'https://coursewareagent.chenjialing.cn';
+
+const SHELL_URL = (import.meta.env.VITE_SHELL_URL || shellBaseUrl).replace(/\/$/, '');
+const PLATFORM_URL = (import.meta.env.VITE_PLATFORM_URL || defaultPlatformUrl).replace(/\/$/, '');
 const shellPath = (path: string) => `${SHELL_URL}${path}`;
 
 const getProductionPlatformUrl = (scope: WorkbenchScope) => {
   const returnTo = encodeURIComponent(`${SHELL_URL}/?scene=collected&scope=${scope}`);
   return `${PLATFORM_URL}/?returnTo=${returnTo}`;
+};
+
+const getEditProductionUrl = (scope: WorkbenchScope) => {
+  const returnTo = `${SHELL_URL}/?scene=collected&scope=${scope}`;
+  const params = new URLSearchParams({
+    mode: 'edit',
+    conversationId: 'demo-published-game-1',
+    resourceId: 'AI-DEMO-0001',
+    returnTo,
+  });
+  return `${PLATFORM_URL}/?${params.toString()}`;
 };
 
 const sceneMeta: { key: Scene; label: string; description: string }[] = [
@@ -292,6 +309,10 @@ function App() {
     window.open(`${PLATFORM_URL}/?cloneCoursewareId=1`, '_blank', 'noopener,noreferrer');
   };
 
+  const openEditProduction = (scope = workbenchScope) => {
+    window.open(getEditProductionUrl(scope), '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <div className="app">
       <main className="stage">
@@ -326,6 +347,10 @@ function App() {
                 onClone={() => {
                   setCardMenuOpen(false);
                   openCloneProduction();
+                }}
+                onEdit={() => {
+                  setCardMenuOpen(false);
+                  openEditProduction(workbenchScope);
                 }}
                 onEditTag={() => {
                   setCardMenuOpen(false);
@@ -462,10 +487,12 @@ function App() {
 function InlineCardMenu({
   onCollect,
   onClone,
+  onEdit,
   onEditTag,
 }: {
   onCollect: () => void;
   onClone: () => void;
+  onEdit: () => void;
   onEditTag: () => void;
 }) {
   return (
@@ -473,6 +500,7 @@ function InlineCardMenu({
       <button onClick={onCollect}>收录到</button>
       <button onClick={onClone}>一键同款</button>
       <span>复制ID</span>
+      <button onClick={onEdit}>编辑</button>
       <button onClick={onEditTag}>编辑标签</button>
       <span>播放</span>
       <span>删除</span>
