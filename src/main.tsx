@@ -674,6 +674,85 @@ function ResourceCard({
   );
 }
 
+function ContentTagField({
+  tone = 'blue',
+}: {
+  tone?: 'blue' | 'soft';
+}) {
+  const [contentTags, setContentTags] = useState(['闯关玩法', '语音跟读', '清新插画风']);
+  const [tagInput, setTagInput] = useState('');
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editingText, setEditingText] = useState('');
+
+  const addTag = () => {
+    const next = tagInput.trim();
+    if (!next || contentTags.includes(next)) return;
+    setContentTags(prev => [...prev, next]);
+    setTagInput('');
+  };
+
+  const commitEdit = () => {
+    if (editingIndex === null) return;
+    const next = editingText.trim();
+    setContentTags(prev => prev.map((tag, index) => (index === editingIndex ? (next || tag) : tag)));
+    setEditingIndex(null);
+    setEditingText('');
+  };
+
+  return (
+    <div className={`contentTagField ${tone}`}>
+      <div className="contentTagList">
+        {contentTags.map((tag, index) => (
+          <span key={`${tag}-${index}`} className="contentTagPill">
+            {editingIndex === index ? (
+              <input
+                value={editingText}
+                onChange={event => setEditingText(event.target.value)}
+                onBlur={commitEdit}
+                onKeyDown={event => {
+                  if (event.key === 'Enter') commitEdit();
+                  if (event.key === 'Escape') {
+                    setEditingIndex(null);
+                    setEditingText('');
+                  }
+                }}
+                autoFocus
+              />
+            ) : (
+              <button
+                type="button"
+                className="contentTagText"
+                onDoubleClick={() => {
+                  setEditingIndex(index);
+                  setEditingText(tag);
+                }}
+                title="双击编辑"
+              >
+                {tag}
+              </button>
+            )}
+            <X
+              size={13}
+              onClick={() => setContentTags(prev => prev.filter((_, itemIndex) => itemIndex !== index))}
+            />
+          </span>
+        ))}
+        <input
+          className="contentTagAddInput"
+          value={tagInput}
+          onChange={event => setTagInput(event.target.value)}
+          onBlur={addTag}
+          onKeyDown={event => {
+            if (event.key === 'Enter') addTag();
+          }}
+          placeholder="输入自定义标签，回车添加"
+        />
+      </div>
+      <p>非必填，用于标记玩法或视觉风格。</p>
+    </div>
+  );
+}
+
 function CollectModal({
   sourceScope,
   onClose,
@@ -698,6 +777,7 @@ function CollectModal({
   const [grade, setGrade] = useState('三年级');
   const [selectedTags, setSelectedTags] = useState(['数学', '加减乘除', 'AI互动课件']);
   const tagOptions = ['基础知识', '数与运算', '图形与几何', '解决问题', '表达与展示'];
+  const resourceTagLabel = target === 'school' ? '校本标签' : target === 'group' ? '知识点标签' : null;
   const toggleTag = (tag: string) => {
     setSelectedTags(prev => (
       prev.includes(tag) ? prev.filter(item => item !== tag) : [...prev, tag]
@@ -742,20 +822,28 @@ function CollectModal({
           <div className="chips">{['S1', 'S2', 'S3', '一年级', '二年级', '三年级'].map(item => (
             <button key={item} className={item === grade ? 'selected' : ''} onClick={() => setGrade(item)}>{item}</button>
           ))}</div>
-          <label><b>*</b> 校本标签</label>
-          <div className="selectTree">
-            {selectedTags.map(item => (
-              <span key={item}>{item}<X size={13} onClick={() => setSelectedTags(selectedTags.filter(tag => tag !== item))} /></span>
-            ))}
-            <ChevronDown size={16} />
-          </div>
-          <div className="treeMenu">
-            {tagOptions.map(item => (
-              <label key={item}>
-                <input type="checkbox" checked={selectedTags.includes(item)} onChange={() => toggleTag(item)} /> {item}
-              </label>
-            ))}
-          </div>
+          {resourceTagLabel && (
+            <>
+              <label><b>*</b> {resourceTagLabel}</label>
+              <div className="selectTree">
+                {selectedTags.map(item => (
+                  <span key={item}>{item}<X size={13} onClick={() => setSelectedTags(selectedTags.filter(tag => tag !== item))} /></span>
+                ))}
+                <ChevronDown size={16} />
+              </div>
+              <div className="treeMenu">
+                {tagOptions.map(item => (
+                  <label key={item}>
+                    <input type="checkbox" checked={selectedTags.includes(item)} onChange={() => toggleTag(item)} /> {item}
+                  </label>
+                ))}
+              </div>
+            </>
+          )}
+          <label className="contentTagLabel">
+            内容标签 <span>AI默认推荐</span>
+          </label>
+          <ContentTagField />
         </section>
         <footer>
           <button onClick={onClose}>取消</button>
@@ -832,6 +920,10 @@ function EditTagModal({
               </label>
             ))}
           </div>
+          <label className="contentTagLabel">
+            内容标签 <span>AI默认推荐</span>
+          </label>
+          <ContentTagField tone="soft" />
         </section>
         <footer>
           <button onClick={onClose}>取消</button>
